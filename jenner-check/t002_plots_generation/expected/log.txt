@@ -1,0 +1,62 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          * libname;
+4          libname indata ".";
+NOTE: Library INDATA assigned path=..
+5
+6          /* donnees d'exemple: meme structure que indata.data produite par wrangling.sas */
+7          data indata.data;
+8          	length group_age $ 10;
+9          	input sexe age milieu region educ_an naissance group_age $;
+10         	datalines;
+71         ;
+72         run;
+NOTE: DATA INDATA.DATA
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set INDATA.DATA has 60 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+73
+74         /*
+75         Moyenne des années de scolarité selon la génération au Niger
+76         */
+77         /* Préparation de la données */
+78         proc sql;
+79         create table g_filtered_data as
+80         select *
+81           from indata.data
+82         where naissance >= 1950 and naissance <= 2000;
+83         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.G_FILTERED_DATA created.
+NOTE: PROC SQL statement used.
+84
+85         /* Agregation groupe d'âge et sexe */
+86         proc means data=g_filtered_data noprint;
+87         class group_age sexe;
+88         var educ_an;
+89         output out=g_summary_data mean=mo n=n;
+90         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.G_SUMMARY_DATA has 33 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+91
+92         /* Plot par génération et selon le sexe */
+93         proc sgplot data=g_summary_data(firstobs=14);
+94         scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+95         markerattrs=(symbol=circlefilled);
+96         series x=group_age y=mo / group=sexe;
+97         xaxis display=(nolabel);
+98         yaxis grid label='Moyenne des années d''études';
+99         keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+100        title 'Moyenne des années de scolarité selon la génération au Niger';
+101        run;
+NOTE: PROC SGPLOT data=WORK.G_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+102

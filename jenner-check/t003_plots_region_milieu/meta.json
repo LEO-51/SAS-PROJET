@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_plots_region_milieu",
+  "source_file": "Programme/plotsSAS.sas",
+  "source_blob_sha": "3f05d2d4db39929923c86959ae96c6586a4e5dad",
+  "source_commit": "7b7eeb68fb029b6bf258d7ad7549ed36647737da",
+  "notes": "Region (Niamey, Diffa, Maradi) and milieu (urban, rural) PROC MEANS + SGPLOT blocks; indata.data replaced by 60 inline mock rows."
+}
