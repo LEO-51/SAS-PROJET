@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_wrangling",
+  "source_file": "Programme/wrangling.sas",
+  "source_blob_sha": "3bfb0033abd1417faf137527ef7266c0ab3c6a0c",
+  "source_commit": "7b7eeb68fb029b6bf258d7ad7549ed36647737da",
+  "notes": "Joins individus and educ tables and recodes years of schooling and birth cohort; the two PROC IMPORT DTA steps are replaced by 30 inline mock rows, libname pointed at the working directory."
+}

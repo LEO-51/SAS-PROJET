@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-11-29T08:49:18.968235Z",
+  "_captured_run_id": "r_2ace6c825d0144f1bd2dee04624d3e81",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set INDATA.DATA has 60 observations and 7 variables.",
+    "NOTE: Output dataset WORK.R_SUMMARY_DATA has 60 observations and 7 variables.",
+    "NOTE: The data set WORK.R_SUMMARY_DATA has 60 observations and 7 variables.",
+    "NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

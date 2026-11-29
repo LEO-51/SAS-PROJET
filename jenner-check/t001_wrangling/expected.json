@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-11-29T08:49:15.891511Z",
+  "_captured_run_id": "r_19fa11e02cb8447d99ed926b78a53216",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set INDATA.INDI has 30 observations and 8 variables.",
+    "NOTE: The data set INDATA.EDUC has 30 observations and 10 variables.",
+    "NOTE: The data set WORK.S_INDI has 30 observations and 8 variables.",
+    "NOTE: The data set WORK.S_EDUC has 30 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,163 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Définition de libname pour faciliter l'accès aux dossiers
+4          d'importation et de stockage des données et des résultats;*/
+5          libname indata ".";
+NOTE: Library INDATA assigned path=..
+6
+7          * importation des données;
+8
+9          data indata.indi;
+10         	input grappe vague id_menage numind sexe age milieu region;
+11         	datalines;
+42         ;
+43         run;
+NOTE: DATA INDATA.INDI
+
+NOTE: Processing inline DATALINES (30 lines)
+
+NOTE: The data set INDATA.INDI has 30 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+44
+45         data indata.educ;
+46         	input grappe vague id_menage numind s02q03 s02q05 s02q14 s02q16 s02q29 s02q31;
+47         	datalines;
+78         ;
+79         run;
+NOTE: DATA INDATA.EDUC
+
+NOTE: Processing inline DATALINES (30 lines)
+
+NOTE: The data set INDATA.EDUC has 30 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+80
+81         * structure des data;
+82
+83         proc contents data=indata.indi;
+84         run;
+NOTE: PROC CONTENTS data=INDATA.INDI
+
+85
+86         proc contents data=indata.educ;
+87         run;
+NOTE: PROC CONTENTS data=INDATA.EDUC
+
+88
+89         * Jointure données;
+90         * sort;
+91
+92         proc sort data=indata.indi out=s_indi;
+93         	by grappe vague id_menage numind;
+94         run;
+NOTE: PROC SORT data=INDATA.INDI
+
+NOTE: There were 30 observations read from the data set INDATA.INDI.
+NOTE: The data set WORK.S_INDI has 30 observations and 8 variables.
+NOTE: PROC SORT statement used.
+95
+96         proc sort data=indata.educ out=s_educ;
+97         	by grappe vague id_menage numind;
+98         run;
+NOTE: PROC SORT data=INDATA.EDUC
+
+NOTE: There were 30 observations read from the data set INDATA.EDUC.
+NOTE: The data set WORK.S_EDUC has 30 observations and 10 variables.
+NOTE: PROC SORT statement used.
+99
+100        * merge;
+101
+102        data m_data;
+103        	merge s_indi (in=a) s_educ (in=b);
+104        	by grappe vague id_menage numind;
+105
+106        	if b;
+107        run;
+NOTE: DATA WORK.M_DATA
+
+
+NOTE: There were 30 observations read from the data set WORK.S_INDI.
+NOTE: There were 30 observations read from the data set WORK.S_EDUC.
+NOTE: The data set WORK.M_DATA has 30 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+108
+109        /*
+110        Recodage variables
+111        Passage de niveau d'éducation à années d'études
+112        groupe d'âge selon les années de naissance
+113        */
+114        data indata.data(keep=sexe age milieu region ane naissance age group_age
+115        		rename=(ane=educ_an));
+116        	set m_data;
+117
+118        	if s02q14 in (1) or s02q29 in (1) then
+119        		eq_ane=-10000;
+120        	else if s02q14 in (2) or s02q29 in (2) then
+121        		eq_ane=0;
+122        	else if s02q14 in (3, 4) or s02q29 in (3, 4) then
+123        		eq_ane=6;
+124        	else if s02q14 in (5, 6) or s02q29 in (5, 6) then
+125        		eq_ane=10;
+126        	else if s02q14 in (7, 8) or s02q29 in (7, 8) then
+127        		eq_ane=13;
+128
+129        	if not missing(s02q16) then
+130        		an=s02q16;
+131        	else if not missing(s02q31) then
+132        		an=s02q31;
+133        	ane=eq_ane + an;
+134
+135        	if ane < 0 then
+136        		ane=0;
+137        	naissance=2018 - age;
+138        	group_age="..........";
+139
+140        	if naissance < 1949 then
+141        		group_age="-1950";
+142        	else if naissance >=1950 and naissance <=1954 then
+143        		group_age='1950-1954';
+144        	else if naissance >=1955 and naissance <=1959 then
+145        		group_age='1955-1959';
+146        	else if naissance >=1960 and naissance <=1964 then
+147        		group_age='1960-1964';
+148        	else if naissance >=1965 and naissance <=1969 then
+149        		group_age='1965-1969';
+150        	else if naissance >=1970 and naissance <=1974 then
+151        		group_age='1970-1974';
+152        	else if naissance >=1975 and naissance <=1979 then
+153        		group_age='1975-1979';
+154        	else if naissance >=1980 and naissance <=1984 then
+155        		group_age='1980-1984';
+156        	else if naissance >=1985 and naissance <=1989 then
+157        		group_age='1985-1989';
+158        	else if naissance >=1990 and naissance <=1994 then
+159        		group_age='1990-1994';
+160        	else if naissance >=1995 and naissance <=2000 then
+161        		group_age='1995-2000';
+162        	else if naissance > 2000 then
+163        		group_age='+2000';
+164        	where sexe^=. or age^=. or milieu^=.;
+165        run;
+NOTE: DATA INDATA.DATA
+
+
+NOTE: There were 30 observations read from the data set WORK.M_DATA.
+      WHERE (sexe not = .) or (age not = .) or (milieu not = .);
+NOTE: The data set INDATA.DATA has 30 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+166
+167        * some stats;
+168
+169        proc freq data=indata.data;
+170        	tables sexe;
+171        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.

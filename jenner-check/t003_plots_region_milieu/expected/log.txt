@@ -1,0 +1,147 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          * libname;
+4          libname indata ".";
+NOTE: Library INDATA assigned path=..
+5
+6          /* donnees d'exemple: meme structure que indata.data produite par wrangling.sas */
+7          data indata.data;
+8          	length group_age $ 10;
+9          	input sexe age milieu region educ_an naissance group_age $;
+10         	datalines;
+71         ;
+72         run;
+NOTE: DATA INDATA.DATA
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set INDATA.DATA has 60 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+73
+74         /*
+75         'Moyenne des années de scolarité selon la génération au Niger et la région'
+76         */
+77         /* Préparation de la données */
+78         proc means data=indata.data nway noprint;
+79           where naissance >= 1950 and naissance <= 2000;
+80           class group_age sexe region;
+81           var educ_an;
+82           output out=r_summary_data mean=mo n=n;
+83         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.R_SUMMARY_DATA has 60 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+84
+85         /* Agregation groupe d'âge et sexe */
+86         data r_summary_data;
+87           set r_summary_data;
+88           if not missing(mo) and not missing(n);
+89         run;
+NOTE: DATA WORK.R_SUMMARY_DATA
+
+
+NOTE: There were 60 observations read from the data set WORK.R_SUMMARY_DATA.
+NOTE: The data set WORK.R_SUMMARY_DATA has 60 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+90
+91         /* Plot par génération, region d'habitation et selon le sexe */
+92         * région de Niamey (la région la plus développée);
+93         proc sgplot data=r_summary_data;
+94         where region=8;
+95         scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+96         markerattrs=(symbol=circlefilled);
+97         series x=group_age y=mo / group=sexe;
+98         xaxis display=(nolabel);
+99         yaxis grid label='Moyenne des années d''études';
+100        keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+101        title 'Moyenne des années de scolarité selon la génération au Niger (Niamey)';
+102        run;
+NOTE: PROC SGPLOT data=WORK.R_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+103        **************;
+104        * région de Diffa (la région la moins développée);
+105        proc sgplot data=r_summary_data;
+106        where region=2;
+107        scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+108        markerattrs=(symbol=circlefilled);
+109        series x=group_age y=mo / group=sexe;
+110        xaxis display=(nolabel);
+111        yaxis grid label='Moyenne des années d''études';
+112        keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+113        title 'Moyenne des années de scolarité selon la génération au Niger (Diffa)';
+114        run;
+NOTE: PROC SGPLOT data=WORK.R_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+115
+116        **************;
+117        * région de Maradi (économiquement développée mais conservatrice);
+118        proc sgplot data=r_summary_data;
+119        where region=4;
+120        scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+121        markerattrs=(symbol=circlefilled);
+122        series x=group_age y=mo / group=sexe;
+123        xaxis display=(nolabel);
+124        yaxis grid label='Moyenne des années d''études';
+125        keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+126        title 'Moyenne des années de scolarité selon la génération au Niger (Maradi)';
+127        run;
+NOTE: PROC SGPLOT data=WORK.R_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg
+128        **************;
+129        *milieu;
+130
+131        /*
+132        'Moyenne des années de scolarité selon la génération au Niger et le milieu d'habitation'
+133        */
+134        /* Préparation de la données */
+135        proc means data=indata.data nway noprint;
+136          where naissance >= 1950 and naissance <= 2000;
+137          class group_age sexe milieu;
+138          var educ_an;
+139          output out=d_summary_data mean=mo n=n;
+140        run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.D_SUMMARY_DATA has 30 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+141
+142        /* Plot par génération, milieu d'habitation et selon le sexe */
+143        * milieu urbain;
+144        proc sgplot data=d_summary_data;
+145        where milieu=1;
+146        scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+147        markerattrs=(symbol=circlefilled);
+148        series x=group_age y=mo / group=sexe;
+149        xaxis display=(nolabel);
+150        yaxis grid label='Moyenne des années d''études';
+151        keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+152        title 'Moyenne des années de scolarité selon la génération au Niger (urbain)';
+153        run;
+NOTE: PROC SGPLOT data=WORK.D_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot3.svg
+154
+155        *milieu rural;
+156        proc sgplot data=d_summary_data;
+157        where milieu=2;
+158        *panelby region;
+159        scatter x=group_age y=mo / group=sexe groupdisplay=cluster
+160        markerattrs=(symbol=circlefilled);
+161        series x=group_age y=mo / group=sexe;
+162        xaxis display=(nolabel);
+163        yaxis grid label='Moyenne des années d''études';
+164        keylegend / title='sexe (1=Homme, 2=Femme)' position=bottom across=2;
+165        title 'Moyenne des années de scolarité selon la génération au Niger (rural)';
+166        run;
+NOTE: PROC SGPLOT data=WORK.D_SUMMARY_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot4.svg
+167
+168
